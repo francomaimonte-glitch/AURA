@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AURA — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#080810;--p:#0f0f1a;--s:#161625;--b:#252540;--a:#8b5cf6;--a2:rgba(139,92,246,.15);--al:#a78bfa;--t:#e8e8f0;--t2:#8888aa;--t3:#404060;--gold:#c8a96e;--green:#4ade80;--red:#f87171;--yellow:#fbbf24}
+body{background:var(--bg);color:var(--t);font-family:'Rajdhani',sans-serif;min-height:100vh;padding:0}
+
+/* HEADER */
+#hdr{background:var(--p);border-bottom:1px solid var(--b);padding:14px 24px;display:flex;align-items:center;gap:12px}
+.brand{font-family:'Space Mono',monospace;font-size:16px;font-weight:700;letter-spacing:.2em;background:linear-gradient(135deg,#c8a96e,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.badge{background:var(--a2);border:1px solid rgba(139,92,246,.3);color:var(--al);padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase}
+.ml{margin-left:auto;display:flex;align-items:center;gap:10px}
+.btn{padding:7px 16px;border-radius:8px;border:1px solid var(--b);background:var(--s);color:var(--t2);font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;display:inline-block}
+.btn:hover{color:var(--t);border-color:var(--a)}
+.btn.danger{border-color:rgba(239,68,68,.3);color:var(--red)}
+
+/* MAIN */
+main{padding:24px;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+
+/* STATS GRID */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{background:var(--p);border:1px solid var(--b);border-radius:12px;padding:16px 20px}
+.stat-num{font-family:'Space Mono',monospace;font-size:28px;font-weight:700;color:var(--al);line-height:1}
+.stat-lbl{font-size:11px;color:var(--t2);text-transform:uppercase;letter-spacing:.12em;margin-top:6px}
+
+/* TABLE */
+.section{background:var(--p);border:1px solid var(--b);border-radius:12px;overflow:hidden}
+.sec-hdr{padding:14px 20px;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between}
+.sec-title{font-size:13px;font-weight:700;color:var(--t);letter-spacing:.08em;text-transform:uppercase}
+.search{background:var(--s);border:1px solid var(--b);color:var(--t);padding:6px 12px;border-radius:7px;font-family:'Rajdhani',sans-serif;font-size:13px;outline:none;width:200px}
+.search:focus{border-color:var(--a)}
+table{width:100%;border-collapse:collapse}
+th{padding:10px 16px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--t3);font-weight:700;background:var(--s);border-bottom:1px solid var(--b)}
+td{padding:12px 16px;font-size:13px;border-bottom:1px solid rgba(37,37,64,.5);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(139,92,246,.04)}
+
+/* BADGES */
+.plan{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.plan.admin{background:rgba(200,169,110,.15);color:var(--gold);border:1px solid rgba(200,169,110,.3)}
+.plan.beta{background:var(--a2);color:var(--al);border:1px solid rgba(139,92,246,.3)}
+.plan.free{background:rgba(136,136,170,.1);color:var(--t2);border:1px solid var(--b)}
+.online{display:inline-flex;align-items:center;gap:5px;font-size:12px}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dot.on{background:var(--green);box-shadow:0 0 6px var(--green)}
+.dot.off{background:var(--t3)}
+.act-btns{display:flex;gap:6px}
+.ab{padding:4px 10px;border-radius:6px;border:1px solid var(--b);background:transparent;color:var(--t2);font-size:10px;font-family:'Rajdhani',sans-serif;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:.06em}
+.ab:hover{color:var(--t);border-color:var(--a)}
+.ab.danger:hover{color:var(--red);border-color:var(--red)}
+
+/* EMPTY STATE */
+.empty{padding:40px;text-align:center;color:var(--t2);font-size:13px}
+
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal.vis{opacity:1;pointer-events:all}
+.modal-box{background:var(--p);border:1px solid var(--b);border-radius:14px;padding:24px;width:min(400px,90vw);display:flex;flex-direction:column;gap:14px}
+.modal-title{font-size:15px;font-weight:700;color:var(--al);letter-spacing:.07em;text-transform:uppercase}
+.modal-body{font-size:13px;color:var(--t2);line-height:1.7}
+.modal-btns{display:flex;gap:8px;margin-top:4px}
+.modal-btn{flex:1;padding:10px;border-radius:8px;border:1px solid var(--b);background:var(--s);color:var(--t2);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;cursor:pointer;text-transform:uppercase}
+.modal-btn.ac{background:var(--a);color:#fff;border-color:var(--a)}
+.modal-btn.danger{border-color:rgba(239,68,68,.3);color:var(--red)}
+
+/* ACCESS DENIED */
+#denied{display:none;position:fixed;inset:0;background:var(--bg);align-items:center;justify-content:center;flex-direction:column;gap:16px;text-align:center;z-index:100}
+#denied.vis{display:flex}
+</style>
+</head>
+<body>
+
+<div id="denied">
+  <div style="font-size:48px">🔐</div>
+  <div style="font-family:'Space Mono',monospace;font-size:20px;color:var(--al)">Acceso restringido</div>
+  <div style="color:var(--t2);font-size:14px">Solo el administrador puede ver este panel.</div>
+  <a href="login.html" class="btn" style="margin-top:8px">← Volver al login</a>
+</div>
+
+<div id="appWrap" style="display:none">
+
+<div id="hdr">
+  <span style="font-size:20px">⬡</span>
+  <span class="brand">AURA</span>
+  <span class="badge">Admin Panel</span>
+  <div class="ml">
+    <a href="index.html" class="btn">← Ir a la App</a>
+    <button class="btn danger" onclick="logout()">Salir</button>
+  </div>
+</div>
+
+<main>
+
+  <!-- STATS -->
+  <div class="stats" id="statsGrid"></div>
+
+  <!-- USERS TABLE -->
+  <div class="section">
+    <div class="sec-hdr">
+      <div class="sec-title">👥 Usuarios registrados</div>
+      <input class="search" id="searchInput" placeholder="Buscar usuario..." oninput="filterUsers()">
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Usuario</th>
+          <th>Email</th>
+          <th>Plan</th>
+          <th>Estado</th>
+          <th>Último acceso</th>
+          <th>Registro</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="userTable"></tbody>
+    </table>
+  </div>
+
+  <!-- BETA CODES -->
+  <div class="section">
+    <div class="sec-hdr">
+      <div class="sec-title">🔑 Códigos Beta activos</div>
+      <button class="btn" onclick="addCode()">+ Agregar código</button>
+    </div>
+    <div id="codeList" style="padding:14px 20px;display:flex;gap:8px;flex-wrap:wrap"></div>
+  </div>
+
+</main>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal" id="confirmModal">
+  <div class="modal-box">
+    <div class="modal-title" id="modalTitle">Confirmar acción</div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-btns">
+      <button class="modal-btn" onclick="closeModal()">Cancelar</button>
+      <button class="modal-btn danger" id="modalConfirm">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ADMIN_EMAIL = 'franco@aura.app';
+
+// ── AUTH CHECK ────────────────────────────────────────────────
+function getSession() { try { return JSON.parse(localStorage.getItem('aura_session')||'null'); } catch(e){return null;} }
+function getUsers() { try { return JSON.parse(localStorage.getItem('aura_users')||'[]'); } catch(e){return[];} }
+function saveUsers(u) { localStorage.setItem('aura_users', JSON.stringify(u)); }
+function logout() { localStorage.removeItem('aura_session'); window.location.href='login.html'; }
+
+window.onload = () => {
+  const sess = getSession();
+  if (!sess || sess.email !== ADMIN_EMAIL) {
+    document.getElementById('denied').classList.add('vis');
+    return;
+  }
+  document.getElementById('appWrap').style.display = 'block';
+  render();
+  setInterval(render, 10000); // refresh every 10s
+};
+
+// ── RENDER ────────────────────────────────────────────────────
+let allUsers = [];
+function render() {
+  allUsers = getUsers();
+  renderStats();
+  renderTable(allUsers);
+  renderCodes();
+}
+
+function renderStats() {
+  const total = allUsers.length;
+  const online = allUsers.filter(u => u.online).length;
+  const beta = allUsers.filter(u => u.plan === 'beta').length;
+  const free = allUsers.filter(u => u.plan === 'free').length;
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat"><div class="stat-num">${total}</div><div class="stat-lbl">Usuarios totales</div></div>
+    <div class="stat"><div class="stat-num" style="color:var(--green)">${online}</div><div class="stat-lbl">En línea ahora</div></div>
+    <div class="stat"><div class="stat-num" style="color:var(--al)">${beta}</div><div class="stat-lbl">Plan Beta/Pro</div></div>
+    <div class="stat"><div class="stat-num" style="color:var(--t2)">${free}</div><div class="stat-lbl">Plan Free</div></div>
+  `;
+}
+
+function fmtDate(d) {
+  if (!d) return '<span style="color:var(--t3)">Nunca</span>';
+  const dt = new Date(d);
+  return dt.toLocaleDateString('es-AR') + ' ' + dt.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
+}
+
+function renderTable(users) {
+  const tb = document.getElementById('userTable');
+  if (!users.length) { tb.innerHTML = '<tr><td colspan="7" class="empty">No hay usuarios registrados.</td></tr>'; return; }
+  tb.innerHTML = users.map((u,i) => {
+    const isOnline = u.online;
+    const planClass = u.plan === 'admin' ? 'admin' : u.plan === 'beta' ? 'beta' : 'free';
+    const planLabel = u.plan === 'admin' ? '⭐ Admin' : u.plan === 'beta' ? '🚀 Beta' : 'Free';
+    return `<tr>
+      <td><strong style="color:var(--t)">${u.name||'—'}</strong></td>
+      <td style="color:var(--t2);font-family:'Space Mono',monospace;font-size:11px">${u.email}</td>
+      <td><span class="plan ${planClass}">${planLabel}</span></td>
+      <td><span class="online"><span class="dot ${isOnline?'on':'off'}"></span>${isOnline?'En línea':'Offline'}</span></td>
+      <td style="color:var(--t2);font-size:12px">${fmtDate(u.lastLogin)}</td>
+      <td style="color:var(--t2);font-size:12px">${fmtDate(u.createdAt)}</td>
+      <td><div class="act-btns">
+        <button class="ab" onclick="upgradePlan('${u.email}')">↑ Plan</button>
+        ${u.email !== ADMIN_EMAIL ? `<button class="ab danger" onclick="deleteUser('${u.email}')">✕</button>` : ''}
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterUsers() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = allUsers.filter(u =>
+    u.name?.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)
+  );
+  renderTable(filtered);
+}
+
+function renderCodes() {
+  const codes = JSON.parse(localStorage.getItem('aura_beta_codes')||'["AURA-BETA","AURA2025","GEOMETRIK","FRANKITEST"]');
+  document.getElementById('codeList').innerHTML = codes.map(c =>
+    `<div style="background:var(--a2);border:1px solid rgba(139,92,246,.3);border-radius:7px;padding:6px 14px;font-family:'Space Mono',monospace;font-size:12px;color:var(--al);display:flex;align-items:center;gap:10px">
+      ${c}
+      <button onclick="removeCode('${c}')" style="background:none;border:none;color:var(--t3);cursor:pointer;font-size:14px;line-height:1">✕</button>
+    </div>`
+  ).join('');
+}
+
+function addCode() {
+  const code = prompt('Nuevo código beta (ej: AMIGO-2025):')?.trim().toUpperCase();
+  if (!code) return;
+  const codes = JSON.parse(localStorage.getItem('aura_beta_codes')||'["AURA-BETA","AURA2025","GEOMETRIK","FRANKITEST"]');
+  if (!codes.includes(code)) { codes.push(code); localStorage.setItem('aura_beta_codes', JSON.stringify(codes)); }
+  renderCodes();
+}
+
+function removeCode(c) {
+  const codes = JSON.parse(localStorage.getItem('aura_beta_codes')||'[]').filter(x=>x!==c);
+  localStorage.setItem('aura_beta_codes', JSON.stringify(codes));
+  renderCodes();
+}
+
+// ── ACTIONS ───────────────────────────────────────────────────
+function upgradePlan(email) {
+  const plans = ['free','beta','admin'];
+  const users = getUsers();
+  const u = users.find(x=>x.email===email);
+  if (!u) return;
+  const next = plans[(plans.indexOf(u.plan)+1)%plans.length];
+  showConfirm(`Cambiar plan de ${u.name}`, `¿Cambiar de <strong>${u.plan}</strong> → <strong>${next}</strong>?`, () => {
+    u.plan = next; saveUsers(users); render();
+  });
+}
+
+function deleteUser(email) {
+  const users = getUsers();
+  const u = users.find(x=>x.email===email);
+  showConfirm(`Eliminar usuario`, `¿Eliminar a <strong>${u?.name}</strong> (${email}) permanentemente?`, () => {
+    saveUsers(users.filter(x=>x.email!==email)); render();
+  });
+}
+
+// ── MODAL ─────────────────────────────────────────────────────
+let _confirmCb = null;
+function showConfirm(title, body, cb) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = body;
+  _confirmCb = cb;
+  document.getElementById('confirmModal').classList.add('vis');
+}
+function closeModal() { document.getElementById('confirmModal').classList.remove('vis'); _confirmCb=null; }
+document.getElementById('modalConfirm').onclick = () => { if(_confirmCb) _confirmCb(); closeModal(); };
+document.getElementById('confirmModal').onclick = e => { if(e.target===document.getElementById('confirmModal')) closeModal(); };
+</script>
+</body>
+</html>

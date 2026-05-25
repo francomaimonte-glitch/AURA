@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="AURA">
+<title>AURA — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#080810;--p:#0f0f1a;--s:#161625;--b:#252540;
+  --a:#8b5cf6;--a2:rgba(139,92,246,.15);--al:#a78bfa;
+  --t:#e8e8f0;--t2:#8888aa;--t3:#404060;
+  --gold:#c8a96e;--glow:rgba(139,92,246,.4)
+}
+html,body{height:100%;overflow:hidden;font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--t);user-select:none;-webkit-user-select:none}
+body{display:flex;align-items:center;justify-content:center;min-height:100dvh;position:relative}
+
+/* BACKGROUND ANIMATION */
+.bg-geo{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bg-geo svg{width:100%;height:100%;opacity:.06}
+
+/* CARD */
+.card{position:relative;z-index:1;width:min(420px,92vw);background:var(--p);border:1px solid var(--b);border-radius:20px;padding:40px 36px;box-shadow:0 0 80px rgba(139,92,246,.12),0 0 0 1px rgba(139,92,246,.08);display:flex;flex-direction:column;gap:24px}
+
+/* LOGO */
+.logo-wrap{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.logo-ic{width:64px;height:64px;border-radius:16px;background:var(--a2);border:1px solid rgba(139,92,246,.3);display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:4px;position:relative;overflow:hidden}
+.logo-ic::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(139,92,246,.3),transparent 70%)}
+.logo-name{font-family:'Space Mono',monospace;font-size:28px;font-weight:700;letter-spacing:.2em;background:linear-gradient(135deg,#c8a96e,#a78bfa,#c8a96e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.logo-sub{font-size:11px;color:var(--t2);letter-spacing:.2em;text-transform:uppercase}
+
+/* TABS */
+.tabs{display:flex;background:var(--s);border-radius:10px;padding:4px;gap:4px}
+.tab{flex:1;padding:9px;border-radius:7px;border:none;background:transparent;color:var(--t2);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;text-transform:uppercase;letter-spacing:.06em}
+.tab.on{background:var(--a);color:#fff;box-shadow:0 2px 12px rgba(139,92,246,.4)}
+
+/* FORM */
+.form{display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--t2);font-weight:700}
+.field input{background:var(--s);border:1px solid var(--b);color:var(--t);padding:13px 16px;border-radius:10px;font-family:'Rajdhani',sans-serif;font-size:15px;outline:none;transition:border-color .2s;-webkit-appearance:none;width:100%}
+.field input:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(139,92,246,.12)}
+.field input::placeholder{color:var(--t3)}
+
+/* BUTTON */
+.btn-main{padding:14px;border-radius:10px;border:none;background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:all .2s;box-shadow:0 4px 20px rgba(139,92,246,.35);width:100%}
+.btn-main:active{transform:scale(.98);opacity:.9}
+.btn-main:disabled{opacity:.5;cursor:not-allowed}
+
+/* ERROR / SUCCESS */
+.msg{padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;text-align:center;display:none}
+.msg.err{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#f87171;display:block}
+.msg.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);color:#4ade80;display:block}
+
+/* DIVIDER */
+.divider{display:flex;align-items:center;gap:10px;color:var(--t3);font-size:11px;letter-spacing:.1em}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--b)}
+
+/* BETA BADGE */
+.beta{text-align:center;font-size:10px;color:var(--t3);letter-spacing:.12em}
+.beta span{background:var(--a2);border:1px solid rgba(139,92,246,.3);color:var(--al);padding:2px 8px;border-radius:20px;font-size:9px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin-left:6px}
+
+/* FORGOT */
+.forgot{text-align:right;font-size:11px;color:var(--t2);cursor:pointer;text-decoration:none;letter-spacing:.05em}
+.forgot:hover{color:var(--al)}
+
+/* SPINNER */
+.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:middle;margin-right:6px;display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* TOAST */
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--a);color:#fff;padding:8px 20px;border-radius:8px;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:0;transition:opacity .3s;pointer-events:none;z-index:100;white-space:nowrap}
+#toast.vis{opacity:1}
+
+/* ADMIN BADGE */
+.admin-note{background:var(--a2);border:1px solid rgba(139,92,246,.2);border-radius:8px;padding:10px 14px;font-size:11px;color:var(--t2);line-height:1.7;text-align:center}
+.admin-note strong{color:var(--al)}
+</style>
+</head>
+<body>
+
+<!-- Animated background -->
+<div class="bg-geo">
+  <svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+    <g stroke="#8b5cf6" stroke-width="0.5" fill="none">
+      <!-- Flower of life pattern -->
+      <circle cx="400" cy="300" r="80"/>
+      <circle cx="400" cy="220" r="80"/><circle cx="400" cy="380" r="80"/>
+      <circle cx="331" cy="260" r="80"/><circle cx="469" cy="260" r="80"/>
+      <circle cx="331" cy="340" r="80"/><circle cx="469" cy="340" r="80"/>
+      <circle cx="400" cy="300" r="160"/>
+      <!-- Outer circles -->
+      <circle cx="400" cy="300" r="240"/>
+      <!-- Star lines -->
+      <line x1="400" y1="60" x2="400" y2="540"/>
+      <line x1="160" y1="300" x2="640" y2="300"/>
+      <line x1="192" y1="92" x2="608" y2="508"/>
+      <line x1="608" y1="92" x2="192" y2="508"/>
+      <polygon points="400,100 607,450 193,450"/>
+      <polygon points="400,500 193,150 607,150"/>
+    </g>
+  </svg>
+</div>
+
+<div class="card">
+  <!-- LOGO -->
+  <div class="logo-wrap">
+    <div class="logo-ic">⬡</div>
+    <div class="logo-name">AURA</div>
+    <div class="logo-sub">Geometric Design Studio</div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab on" id="tabLogin" onclick="showTab('login')">Ingresar</button>
+    <button class="tab" id="tabReg" onclick="showTab('register')">Registrarse</button>
+  </div>
+
+  <!-- LOGIN FORM -->
+  <div class="form" id="formLogin">
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="loginEmail" placeholder="tu@email.com" autocomplete="email">
+    </div>
+    <div class="field">
+      <label>Contraseña</label>
+      <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password">
+      <a class="forgot" onclick="forgotPass()">¿Olvidaste tu contraseña?</a>
+    </div>
+    <div class="msg" id="loginMsg"></div>
+    <button class="btn-main" id="loginBtn" onclick="doLogin()">
+      <span class="spinner" id="loginSpinner"></span>
+      Ingresar
+    </button>
+  </div>
+
+  <!-- REGISTER FORM -->
+  <div class="form" id="formReg" style="display:none">
+    <div class="field">
+      <label>Nombre</label>
+      <input type="text" id="regName" placeholder="Tu nombre" autocomplete="name">
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="regEmail" placeholder="tu@email.com" autocomplete="email">
+    </div>
+    <div class="field">
+      <label>Contraseña</label>
+      <input type="password" id="regPass" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+    </div>
+    <div class="field">
+      <label>Código Beta (opcional)</label>
+      <input type="text" id="regCode" placeholder="AURA-BETA" style="text-transform:uppercase" autocomplete="off">
+    </div>
+    <div class="msg" id="regMsg"></div>
+    <button class="btn-main" id="regBtn" onclick="doRegister()">
+      <span class="spinner" id="regSpinner"></span>
+      Crear cuenta
+    </button>
+    <div class="admin-note">
+      Pedile el <strong>código beta</strong> a Franco para activar todas las funciones Pro 🎨
+    </div>
+  </div>
+
+  <div class="beta">AURA Studio <span>BETA</span></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── USER DATABASE (localStorage para beta) ──────────────────
+// En producción esto va a Supabase/Firebase
+const BETA_CODES = ['AURA-BETA', 'AURA2025', 'GEOMETRIK', 'FRANKITEST'];
+const ADMIN_EMAIL = 'franco@aura.app'; // cambiá por tu email real
+
+function getUsers() {
+  try { return JSON.parse(localStorage.getItem('aura_users')||'[]'); } catch(e) { return []; }
+}
+function saveUsers(u) { localStorage.setItem('aura_users', JSON.stringify(u)); }
+function getSession() {
+  try { return JSON.parse(localStorage.getItem('aura_session')||'null'); } catch(e) { return null; }
+}
+function saveSession(u) { localStorage.setItem('aura_session', JSON.stringify(u)); }
+function clearSession() { localStorage.removeItem('aura_session'); }
+
+// ── CHECK IF ALREADY LOGGED IN ───────────────────────────────
+window.onload = () => {
+  const sess = getSession();
+  if (sess && sess.email) {
+    // Already logged in — redirect to app
+    goToApp(sess);
+    return;
+  }
+  // Seed admin account if not exists
+  const users = getUsers();
+  if (!users.find(u => u.email === ADMIN_EMAIL)) {
+    users.push({
+      email: ADMIN_EMAIL,
+      name: 'Franco (Admin)',
+      pass: hashPass('aura2025'),
+      plan: 'admin',
+      betaCode: 'ADMIN',
+      createdAt: new Date().toISOString(),
+      lastLogin: null
+    });
+    saveUsers(users);
+  }
+};
+
+// ── TABS ─────────────────────────────────────────────────────
+function showTab(t) {
+  document.getElementById('formLogin').style.display = t==='login' ? 'flex' : 'none';
+  document.getElementById('formReg').style.display = t==='register' ? 'flex' : 'none';
+  document.getElementById('tabLogin').classList.toggle('on', t==='login');
+  document.getElementById('tabReg').classList.toggle('on', t==='register');
+  clearMsgs();
+}
+
+function clearMsgs() {
+  ['loginMsg','regMsg'].forEach(id => {
+    const el = document.getElementById(id);
+    el.className = 'msg'; el.textContent = '';
+  });
+}
+
+// ── SIMPLE HASH ───────────────────────────────────────────────
+function hashPass(p) {
+  let h = 0;
+  for (let i=0; i<p.length; i++) h = Math.imul(31, h) + p.charCodeAt(i) | 0;
+  return h.toString(36) + p.length;
+}
+
+// ── LOGIN ─────────────────────────────────────────────────────
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('loginPass').value;
+  const msg = document.getElementById('loginMsg');
+  const btn = document.getElementById('loginBtn');
+  const sp = document.getElementById('loginSpinner');
+
+  if (!email || !pass) { showMsg(msg,'err','Completá todos los campos'); return; }
+
+  btn.disabled = true; sp.style.display='inline-block';
+
+  setTimeout(() => {
+    const users = getUsers();
+    const user = users.find(u => u.email === email);
+
+    if (!user) { showMsg(msg,'err','Email no registrado'); btn.disabled=false; sp.style.display='none'; return; }
+    if (user.pass !== hashPass(pass)) { showMsg(msg,'err','Contraseña incorrecta'); btn.disabled=false; sp.style.display='none'; return; }
+
+    // Update last login
+    user.lastLogin = new Date().toISOString();
+    user.online = true;
+    saveUsers(users);
+
+    const session = {
+      email: user.email,
+      name: user.name,
+      plan: user.plan,
+      loginAt: new Date().toISOString()
+    };
+    saveSession(session);
+    showMsg(msg, 'ok', `¡Bienvenido ${user.name}! Entrando...`);
+    setTimeout(() => goToApp(session), 800);
+  }, 600);
+}
+
+// ── REGISTER ─────────────────────────────────────────────────
+function doRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('regPass').value;
+  const code = document.getElementById('regCode').value.trim().toUpperCase();
+  const msg = document.getElementById('regMsg');
+  const btn = document.getElementById('regBtn');
+  const sp = document.getElementById('regSpinner');
+
+  if (!name || !email || !pass) { showMsg(msg,'err','Completá nombre, email y contraseña'); return; }
+  if (pass.length < 6) { showMsg(msg,'err','La contraseña debe tener al menos 6 caracteres'); return; }
+  if (!email.includes('@')) { showMsg(msg,'err','Email inválido'); return; }
+
+  btn.disabled=true; sp.style.display='inline-block';
+
+  setTimeout(() => {
+    const users = getUsers();
+    if (users.find(u => u.email === email)) {
+      showMsg(msg,'err','Este email ya está registrado'); btn.disabled=false; sp.style.display='none'; return;
+    }
+    const isBeta = BETA_CODES.includes(code);
+    const newUser = {
+      email, name,
+      pass: hashPass(pass),
+      plan: isBeta ? 'beta' : 'free',
+      betaCode: code || null,
+      createdAt: new Date().toISOString(),
+      lastLogin: new Date().toISOString(),
+      online: true
+    };
+    users.push(newUser);
+    saveUsers(users);
+
+    const session = { email, name, plan: newUser.plan, loginAt: new Date().toISOString() };
+    saveSession(session);
+
+    const planTxt = isBeta ? '¡Código Beta activado! Acceso Pro desbloqueado 🎉' : '¡Cuenta creada! Plan Free activado.';
+    showMsg(msg,'ok', planTxt);
+    setTimeout(() => goToApp(session), 1000);
+  }, 700);
+}
+
+// ── FORGOT PASSWORD ───────────────────────────────────────────
+function forgotPass() {
+  const email = document.getElementById('loginEmail').value.trim();
+  if (!email) { toast('Escribí tu email primero'); return; }
+  toast('📧 En la versión final te llegará un email. Por ahora contactá a Franco.');
+}
+
+// ── GO TO APP ─────────────────────────────────────────────────
+function goToApp(session) {
+  // Save session for the app to read
+  saveSession(session);
+  window.location.href = 'index.html';
+}
+
+// ── HELPERS ───────────────────────────────────────────────────
+function showMsg(el, type, text) {
+  el.className = 'msg ' + type;
+  el.textContent = text;
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('vis');
+  setTimeout(() => t.classList.remove('vis'), 3000);
+}
+
+// Enter key support
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const tab = document.getElementById('tabLogin').classList.contains('on');
+    tab ? doLogin() : doRegister();
+  }
+});
+</script>
+</body>
+</html>
